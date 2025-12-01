@@ -1,0 +1,47 @@
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7735.h>
+#include <SPI.h>
+
+// Pin definitions
+#define TFT_CS   10
+#define TFT_DC    9
+#define TFT_RST   8  // Or use -1 if tied to Arduino RESET
+
+// Create display object (for common 1.77" 128x160, use INITR_BLACKTAB)
+Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_DC, TFT_RST);
+
+void setup() {
+  // Initialize serial (optional)
+  Serial.begin(9600);
+  Serial.println("1.77\" TFT test");
+
+  // Initialize the display
+  tft.initR(INITR_BLACKTAB);  // Try INITR_GREENTAB or REDTAB if colors look wrong
+  tft.setRotation(1);         // 0–3 to rotate
+
+  // Clear screen
+  tft.fillScreen(ST77XX_BLACK);
+
+  // Draw some graphics
+  tft.fillRect(0, 0, 50, 50, ST77XX_RED);
+  tft.fillRect(60, 0, 50, 50, ST77XX_GREEN);
+  tft.fillRect(120, 0, 40, 50, ST77XX_BLUE);
+
+  // Text example
+  tft.setCursor(0, 70);
+  tft.setTextColor(ST77XX_WHITE);
+  tft.setTextSize(1);
+  tft.print("Hello 1.77\" TFT");
+
+  // Draw a simple frame
+  tft.drawRect(0, 0, tft.width(), tft.height(), ST77XX_YELLOW);
+}
+
+void loop() {
+  // Simple animation: moving line
+  static int x = 0;
+  tft.drawFastVLine(x, 90, 40, ST77XX_BLACK);  // erase old
+  x = (x + 1) % tft.width();
+  tft.drawFastVLine(x, 90, 40, ST77XX_CYAN);   // draw new
+  delay(20);
+}
